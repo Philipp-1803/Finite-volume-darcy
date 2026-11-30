@@ -1,7 +1,6 @@
 import Darcy_1D_objekt
 import Darcy_2D_objekt
 import Darcy_3D_objekt
-import Darcy_1D_objekt_without_postprocessing
 
 
 def experiment_1d():
