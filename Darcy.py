@@ -1,10 +1,10 @@
-import Darcy_1D_objekt
-import Darcy_2D_objekt
-import Darcy_3D_objekt
+import Darcy_1D
+import Darcy_2D
+import Darcy_3D
 
 
 def experiment_1d():
-    problem = Darcy_1D_objekt.Darcy1D(N=4)
+    problem = Darcy_1D.Darcy1D(N=4)
     pressure, fluxgrid_x = problem.solve_1d()
 
     print("Pressure", pressure)
@@ -12,7 +12,7 @@ def experiment_1d():
 
 
 def experiment_2d():
-    problem = Darcy_2D_objekt.Darcy2D(N=4)
+    problem = Darcy_2D.Darcy2D(N=4)
     pressuregrid, fluxgrid_x, fluxgrid_y = problem.solve_2d()
 
     print("Pressure", pressuregrid)
@@ -21,7 +21,7 @@ def experiment_2d():
 
 
 def experiment_3d():
-    problem = Darcy_3D_objekt.Darcy3D(N=4)
+    problem = Darcy_3D.Darcy3D(N=4)
     pressuregrid, fluxgrid_x, fluxgrid_y, fluxgrid_z = problem.solve_3d()
 
     print("Pressure", pressuregrid)
