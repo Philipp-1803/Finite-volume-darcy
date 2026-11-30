@@ -1,12 +1,14 @@
 import Darcy_1D
 import Darcy_2D
 import Darcy_3D
+import Lshape_2D
 
 
 def experiment_1d():
     problem = Darcy_1D.Darcy1D(N=4)
     pressure, fluxgrid_x = problem.solve_1d()
 
+    print("1D")
     print("Pressure", pressure)
     print("Flux", fluxgrid_x)
 
@@ -15,6 +17,17 @@ def experiment_2d():
     problem = Darcy_2D.Darcy2D(N=4)
     pressuregrid, fluxgrid_x, fluxgrid_y = problem.solve_2d()
 
+    print("2D")
+    print("Pressure", pressuregrid)
+    print("Flux_x", fluxgrid_x)
+    print("Flux_y", fluxgrid_y)
+
+
+def experiment_lshape_2d():
+    problem = Lshape_2D.LShape2D(N=4)
+    pressuregrid, fluxgrid_x, fluxgrid_y = problem.solve_2d()
+
+    print("L-shape 2D")
     print("Pressure", pressuregrid)
     print("Flux_x", fluxgrid_x)
     print("Flux_y", fluxgrid_y)
@@ -24,6 +37,7 @@ def experiment_3d():
     problem = Darcy_3D.Darcy3D(N=4)
     pressuregrid, fluxgrid_x, fluxgrid_y, fluxgrid_z = problem.solve_3d()
 
+    print("3D")
     print("Pressure", pressuregrid)
     print("Flux_x", fluxgrid_x)
     print("Flux_y", fluxgrid_y)
@@ -33,4 +47,5 @@ def experiment_3d():
 if __name__ == "__main__":
     experiment_1d()
     experiment_2d()
+    experiment_lshape_2d()
     experiment_3d()
