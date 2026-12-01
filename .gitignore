@@ -1,0 +1,10 @@
+__pycache__/
+.vscode/
+/Darcy_3D.vtk
+/Darcy_1D_objekt.py
+/Darcy_2D_objekt.py
+/Darcy_3D_objekt.py
+/Darcy_1D_objekt_without_postprocessing.py
+/Darcy_2D_Voronoi.py
+/test_darcy_1d.py
+/Lshape_3D_Ansicht.png
