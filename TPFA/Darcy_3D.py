@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from cartesian_grid import CartesianGrid
-from TPFA import solve
+from grids.cartesian_grid import CartesianGrid
+from TPFA.TPFA import solve
 
 
 @dataclass

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from TPFA import BoundaryFace, InteriorFace, solve
+from TPFA.TPFA import BoundaryFace, InteriorFace, solve
 
 directions_2d = {
     "left": (0, -1),
@@ -34,7 +34,7 @@ def lshape_cell_ids(N, dim):
     active[..., half:, half:] = False
     ids = np.full(active.shape, -1, dtype=int)
     ids[active] = np.arange(np.count_nonzero(active))
-    return ids
+    return ids  # Array mit Nummerierung der aktiven Zellen; sonst -1
 
 
 def boundary_label(index, direction, N):
@@ -60,19 +60,22 @@ class LShapeGrid:
         self._interior_slots = []
         self._boundary_slots = []
 
-        for index in np.ndindex(self.cell_ids.shape):
+        for index in np.ndindex(
+            self.cell_ids.shape
+        ):  # Index ist Position im Array und Cell_id ist die Nummerierung
             cell = self.cell_ids[index]
             if cell == -1:
                 continue
             # NumPy: (z, y, x). Geometrische Koordinaten: (x, y, z).
-            self.centers[cell] = [(i + 0.5) * h for i in reversed(index)]
+            self.centers[cell] = [
+                (i + 0.5) * h for i in reversed(index)
+            ]  # Mittelpunkte berechnen
             for direction, step in directions.items():
                 adjacent = tuple(i + delta for i, delta in zip(index, step))
                 neighbor = -1
                 if all(0 <= i < N for i in adjacent):
                     neighbor = self.cell_ids[adjacent]
 
-                # Ein Schritt hat genau einen Eintrag +1 oder -1.
                 sign = sum(step)
                 array_axis = step.index(sign)
                 axis = dim - 1 - array_axis

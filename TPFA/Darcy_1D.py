@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from cartesian_grid import CartesianGrid
-from TPFA import solve
+from grids.cartesian_grid import CartesianGrid
+from TPFA.TPFA import solve
 
 
 @dataclass

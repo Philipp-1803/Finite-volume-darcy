@@ -1,8 +1,5 @@
-import Darcy_1D
-import Darcy_2D
-import Darcy_3D
-import Lshape_2D
-import Lshape_3D
+from TPFA import Darcy_1D, Darcy_2D, Darcy_3D
+from grids import Lshape_2D, Lshape_3D
 
 
 def experiment_1d():

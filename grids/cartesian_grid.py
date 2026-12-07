@@ -1,7 +1,7 @@
 import math
 import numpy as np
 
-from TPFA import InteriorFace, BoundaryFace
+from TPFA.TPFA import InteriorFace, BoundaryFace, prepare_face_arrays
 
 
 class CartesianGrid:
@@ -42,6 +42,8 @@ class CartesianGrid:
                     self.interior.append(InteriorFace(cell, cell + stride, area, h))
                     self._interior_slots.append((axis, tuple(upper)))
                 stride *= n
+
+        prepare_face_arrays(self)
 
     def flux_arrays(self, interior, boundary):
         """Flussdichten in positiver Achsenrichtung für die bisherige Ausgabe."""

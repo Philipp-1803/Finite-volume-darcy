@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 
-from Lshape_3D import LShape3D
+from grids.Lshape_3D import LShape3D
 
 
 def plot_lshape_3d(N=4, K=1.0, p_inlet=1.0, p_outlet=0.0):

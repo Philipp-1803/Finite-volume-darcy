@@ -1,4 +1,4 @@
-from Lshape_grid import LShapeGrid, LShapeProblem
+from grids.Lshape_grid import LShapeGrid, LShapeProblem
 
 
 class LShapeGrid2D(LShapeGrid):
