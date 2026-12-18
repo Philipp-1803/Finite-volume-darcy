@@ -7,6 +7,7 @@ Die positive z-Richtung zeigt nach oben.
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
+from TPSA.boundary_conditions import validate_neumann_faces
 
 NORMALS = {
     "left": (-1, 0, 0),
@@ -24,12 +25,15 @@ def cross_matrix(normal):
     return np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
 
 
-def assemble_system(grid, mu, lame_lambda, rho, g, support="all_fixed"):
+def assemble_system(grid, mu, lame_lambda, rho, g, neumann_faces=()):
     if grid.centers.shape[1] != 3 or mu <= 0 or lame_lambda <= 0:
         raise ValueError("Erwartet werden ein 3D-Gitter und positive Lamé-Parameter.")
-    if support not in ("all_fixed", "bottom_fixed"):
-        raise ValueError("support muss 'all_fixed' oder 'bottom_fixed' sein.")
-    if support == "bottom_fixed" and grid.array_shape[-2:] == (1, 1):
+
+    neumann_faces = validate_neumann_faces(grid, neumann_faces)
+
+    side_faces = {"left", "right", "down", "up"}
+
+    if side_faces <= neumann_faces and grid.array_shape[-2:] == (1, 1):
         raise ValueError("Bei freiem Mantel braucht x oder y mindestens zwei Zellen.")
 
     rows, cols, values = [], [], []
@@ -40,7 +44,8 @@ def assemble_system(grid, mu, lame_lambda, rho, g, support="all_fixed"):
         cols.extend(7 * col_cell + j)
         values.extend(block[i, j])
 
-    eye = np.eye(3)
+    eye = np.eye(3)  # np.eye erzeugt Einheitsmatrix
+    # Hier kommen die Einträge von (K), (R) und (P) vor die nicht von der Fläche e abhängen, sondern nur vom Würfel K
     for cell, volume in enumerate(grid.volumes):
         local = np.zeros((7, 7))
         local[3:6, 3:6] = volume / mu * eye
@@ -61,20 +66,20 @@ def assemble_system(grid, mu, lame_lambda, rho, g, support="all_fixed"):
         mean[6, :3] = -area / 2 * normal
 
         # Anteil der Differenzen (Zellwert i minus Zellwert j).
-        jump = np.zeros((7, 7))
-        jump[:3, :3] = 2 * mu * area / h * eye
-        jump[6, 6] = area * h / (8 * mu)
-        add_block(i, i, mean + jump)
-        add_block(i, j, mean - jump)
-        add_block(j, i, -mean - jump)
-        add_block(j, j, -mean + jump)
+        difference = np.zeros((7, 7))
+        difference[:3, :3] = 2 * mu * area / h * eye
+        difference[6, 6] = area * h / (8 * mu)
+        add_block(i, i, mean + difference)
+        add_block(i, j, mean - difference)
+        add_block(j, i, -mean - difference)
+        add_block(j, j, -mean + difference)
 
     for face in grid.boundary:
         normal = np.array(NORMALS[face.label])
         C = cross_matrix(normal)
         area, d = face.measure, face.distance
         local = np.zeros((7, 7))
-        if support == "all_fixed" or face.label == "back":
+        if face.label not in neumann_faces:
             # u_F = 0. Die Randkraft ist eine unbekannte Reaktionskraft.
             local[:3, :3] = 2 * mu * area / d * eye
             local[:3, 3:6] = -area * C
@@ -97,7 +102,7 @@ def assemble_system(grid, mu, lame_lambda, rho, g, support="all_fixed"):
     return A, rhs.ravel()
 
 
-def solve(grid, mu, lame_lambda, rho, g, support="all_fixed"):
-    A, rhs = assemble_system(grid, mu, lame_lambda, rho, g, support)
+def solve(grid, mu, lame_lambda, rho, g, neumann_faces=()):
+    A, rhs = assemble_system(grid, mu, lame_lambda, rho, g, neumann_faces)
     fields = spsolve(A, rhs).reshape(-1, 7)
     return fields[:, :3], fields[:, 3:6], fields[:, 6]

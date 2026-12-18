@@ -16,7 +16,7 @@ class InteriorFace:
 @dataclass(frozen=True)
 class BoundaryFace:
     cell: int
-    label: str
+    label: str  # An welchem Rand die Kante sitzt
     measure: float
     distance: float
 
@@ -39,7 +39,9 @@ class FaceArrays:
         self.cell = np.empty(n, dtype=np.intp)
         self.area = np.empty(n)
         self.boundary_factor = np.empty(n)
-        groups = {}
+        groups = (
+            {}
+        )  # groups sammelt Indeizes der Randkanten die dasselbe Randlabel haben
 
         for k, face in enumerate(grid.boundary):
             self.cell[k] = face.cell
@@ -71,13 +73,14 @@ def assemble_system(grid, K, pressure_bc, outward_bc, source=None):
 
     i, j = f.left, f.right
     T = K * f.inner_factor
-
+    """Für Zelle i: T(p_i-p_j);
+       Für Zelle j: T(p_j-p_i)"""
     rows = [i, i, j, j]
     cols = [i, j, j, i]
     values = [T, -T, T, -T]
 
     for label, idx in f.groups.items():
-        cell = f.cell[idx]
+        cell = f.cell[idx]  # Randkante idx gehört zu Zelle cell
 
         if label in pressure_bc:
             Tb = K * f.boundary_factor[idx]

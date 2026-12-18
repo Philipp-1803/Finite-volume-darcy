@@ -1,5 +1,3 @@
-"""Druck und Darcy-Geschwindigkeit im L-Prisma darstellen."""
-
 from pathlib import Path
 
 import matplotlib.pyplot as plt

@@ -13,14 +13,16 @@ class CartesianGrid:
         volume = math.prod(widths)
         n_cells = math.prod(shape)
         self.volumes = np.full(n_cells, volume)
-        self.centers = np.empty((n_cells, len(shape)))
+        self.centers = np.empty((n_cells, len(shape)))  # Liste mit n_cells Koordinaten
         self.interior = []
         self.boundary = []
         self._interior_slots = []
         self._boundary_slots = []
         labels = (("left", "right"), ("down", "up"), ("back", "front"))
 
-        for cell, index in enumerate(np.ndindex(self.array_shape)):
+        for cell, index in enumerate(
+            np.ndindex(self.array_shape)
+        ):  # Nummerierung der Zellen und Ausgabe aller Zellen nacheinander
             stride = 1
             for axis, (n, h) in enumerate(zip(shape, widths)):
                 pos = index[-1 - axis]

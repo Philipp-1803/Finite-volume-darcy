@@ -7,6 +7,7 @@ und p = lame_lambda * div(u). Alle Materialparameter sind konstant.
 import numpy as np
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
+from TPSA.boundary_conditions import validate_neumann_faces
 
 NORMALS = {
     "left": (-1, 0),
@@ -22,9 +23,11 @@ def assemble_rhs(grid, rho, g):
     return rhs.ravel()
 
 
-def assemble_system(grid, mu, lame_lambda, rho, g):
+def assemble_system(grid, mu, lame_lambda, rho, g, neumann_faces=()):
     if grid.centers.shape[1] != 2 or mu <= 0 or lame_lambda <= 0:
         raise ValueError("Erwartet werden ein 2D-Gitter und positive Lamé-Parameter.")
+
+    neumann_faces = validate_neumann_faces(grid, neumann_faces)
 
     size = 4 * len(grid.volumes)
     A = lil_matrix((size, size))
@@ -61,16 +64,30 @@ def assemble_system(grid, mu, lame_lambda, rho, g):
         i = 4 * face.cell
         normal = NORMALS[face.label]
         tangent = (-normal[1], normal[0])
-        # face.distance ist hier bereits der Abstand Mittelpunkt–Rand.
-        for d in range(2):
-            A[i + d, i + d] += 2 * mu * face.measure / face.distance
-            A[i + d, i + 2] += face.measure * tangent[d]
-            A[i + d, i + 3] -= face.measure * normal[d]
+        length, distance = face.measure, face.distance
+
+        if face.label not in neumann_faces:
+            # Homogene Dirichlet-Randbedingung
+            for d in range(2):
+                A[i + d, i + d] += 2 * mu * length / distance
+                A[i + d, i + 2] += length * tangent[d]
+                A[i + d, i + 3] -= length * normal[d]
+
+        else:
+            # Homogene Neumann-Randbedingung
+            beta = distance / (2 * mu)
+
+            for d in range(2):
+                A[i + 2, i + d] -= length * tangent[d]
+                A[i + 3, i + d] -= length * normal[d]
+
+            A[i + 2, i + 2] -= length * beta
+            A[i + 3, i + 3] += length * beta
 
     return A.tocsr(), assemble_rhs(grid, rho, g)
 
 
-def solve(grid, mu, lame_lambda, rho, g):
-    A, rhs = assemble_system(grid, mu, lame_lambda, rho, g)
+def solve(grid, mu, lame_lambda, rho, g, neumann_faces=()):
+    A, rhs = assemble_system(grid, mu, lame_lambda, rho, g, neumann_faces)
     values = spsolve(A, rhs).reshape(-1, 4)
     return values[:, :2], values[:, 2], values[:, 3]
